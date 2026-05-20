@@ -1,0 +1,25 @@
+# Ignore large genomic data files
+*.bed
+*.bim
+*.fam
+*.snplist
+*.gds
+*.rds
+
+# Ignore log files
+*.log
+*.err.log
+*.out.log
+
+# Ignore output directories and predictions
+TWB*_hla_predictions/
+fold*/
+logs/
+validation_script/
+hla-imputation/
+
+# Keep CSVs if they are small and needed, but ignore large ones if necessary
+# !twb1492_t1k_hla.csv
+
+# Jupyter notebook checkpoints
+.ipynb_checkpoints/

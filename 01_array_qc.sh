@@ -9,21 +9,24 @@
 #SBATCH --mail-user=    # email
 #SBATCH --mail-type=END              # 指定送出email時機 可為NONE, BEGIN, END, FAIL, REQUEUE, ALL
 
-PLINK2="/opt/ohpc/Taiwania3/pkg/biology/PLINK2/PLINK_v2.00a3LM_AVX2_16Aug/plink2"
-BCFTOOLS="/opt/ohpc/Taiwania3/pkg/biology/BCFtools/bcftools_v1.13/bin/bcftools"
+set -e
 
-WKDIR="/staging/biology/u4432941/hla_imputation/hibag"
-SAMPLE_LIST_DIR="/staging/biology/u4432941/hla_imputation/sample_list"
-# INPUT="/staging/reserve/jacobhsu/TWB/TWB/microarray/TWB1/27719/Genotyped/TWB1.hg19"
-INPUT="/staging/reserve/jacobhsu/TWB/TWB/microarray/TWB2_genotyped_120163/TWB2.hg38.v4"
+# Load configuration
+source "/staging/reserve/jacobhsu/TWB/TWBR11106-05/Phenotypes_TX/hla_imputation/hibag/config.sh"
 
-# Prepare keep file for 1457 samples
-awk '{print $1, $1}' "${SAMPLE_LIST_DIR}/n1457_twb2_sample_id.txt" > "${WKDIR}/n1457_twb2.keep.txt"
+echo "========================================"
+echo "Starting Array QC for ${TWB_VER}"
+echo "Input PLINK: ${INPUT_PLINK}"
+echo "========================================"
 
-# reference panel
+# Prepare keep file for reference samples
+awk '{print $1, $1}' "${SAMPLE_LIST_DIR}/n1457_${TWB_VER,,}_sample_id.txt" > "${WKDIR}/n1457_${TWB_VER,,}.keep.txt"
+
+# 1. Reference panel extraction
+echo "Extracting reference panel..."
 $PLINK2 \
-    --bfile ${INPUT} \
-    --keep ${WKDIR}/n1457_twb2.keep.txt \
+    --bfile "${INPUT_PLINK}" \
+    --keep "${WKDIR}/n1457_${TWB_VER,,}.keep.txt" \
     --mac 1 \
     --maf 0.05 \
     --geno 0.05 \
@@ -32,12 +35,13 @@ $PLINK2 \
     --extract range xmhc.hg38.bed \
     --write-snplist \
     --make-bed \
-    --out ${WKDIR}/TWB2_n1457_xmhc.ref.qc
+    --out "${WKDIR}/${TWB_VER}_n1457_xmhc.ref.qc"
 
-# study panel
+# 2. Study panel extraction
+echo "Extracting study panel..."
 $PLINK2 \
-    --bfile ${INPUT} \
-    --remove ${WKDIR}/n1457_twb2.keep.txt \
+    --bfile "${INPUT_PLINK}" \
+    --remove "${WKDIR}/n1457_${TWB_VER,,}.keep.txt" \
     --mac 1 \
     --maf 0.05 \
     --geno 0.05 \
@@ -46,4 +50,6 @@ $PLINK2 \
     --extract range xmhc.hg38.bed \
     --write-snplist \
     --make-bed \
-    --out ${WKDIR}/TWB2_n118703_xmhc.study.qc
+    --out "${WKDIR}/${TWB_VER}_n118703_xmhc.study.qc"
+
+echo "Array QC completed successfully."

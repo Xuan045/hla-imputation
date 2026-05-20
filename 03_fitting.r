@@ -3,22 +3,38 @@ library(SeqArray)
 library(dplyr)
 library(ggplot2)
 
-twb_ver <- "TWB2"
-wkdir <- "/staging/biology/u4432941/hla_imputation/hibag/"
+# Retrieve environment variables set by config.sh
+wkdir <- Sys.getenv("WKDIR")
+twb_ver <- Sys.getenv("TWB_VER")
+
+if (wkdir == "" || twb_ver == "") {
+    stop("Error: WKDIR or TWB_VER environment variables are not set. Ensure you source config.sh before running this script.")
+}
+
+setwd(wkdir)
+
 outdir <- file.path(wkdir, paste0(twb_ver, "_hla_predictions"))
 if (!dir.exists(outdir)) {
   dir.create(outdir)
 }
+
 # Define the reference genome
 ref <- ifelse(twb_ver == "TWB1", "hg19", "hg38")
 
 loci <- c("A", "B", "C", "DPA1", "DPB1", "DQA1", "DQB1", "DRB1")
 
 for (locus in loci) {
+  cat("========================================\n")
   cat("Predicting locus:", locus, "\n")
+  cat("========================================\n")
 
   # Load the pre-trained model
   model_file <- file.path(wkdir, paste(twb_ver, locus, "xmhc.ref_model.rds", sep = "_"))
+  if (!file.exists(model_file)) {
+      cat("Warning: Model file", model_file, "not found. Skipping locus", locus, "...\n")
+      next
+  }
+
   model_obj <- readRDS(model_file)
   model <- hlaModelFromObj(model_obj)
 
@@ -44,3 +60,5 @@ for (locus in loci) {
   plot(model)
   dev.off()
 }
+
+cat("Model fitting (prediction) completed successfully.\n")
