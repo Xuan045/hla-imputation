@@ -13,9 +13,15 @@ if (wkdir == "" || twb_ver == "") {
 
 setwd(wkdir)
 
-outdir <- file.path(wkdir, paste0(twb_ver, "_hla_predictions"))
+env_outdir <- Sys.getenv("OUTDIR_PREDICT")
+if (env_outdir != "") {
+    outdir <- env_outdir
+} else {
+    outdir <- file.path(wkdir, paste0(twb_ver, "_hla_predictions"))
+}
+
 if (!dir.exists(outdir)) {
-  dir.create(outdir)
+  dir.create(outdir, recursive = TRUE)
 }
 
 # Define the reference genome
@@ -39,7 +45,12 @@ for (locus in loci) {
   model <- hlaModelFromObj(model_obj)
 
   # Load the study genotype data
-  study_plink_prefix <- file.path(wkdir, paste0(twb_ver, "_xmhc.study.qc"))
+  env_study_prefix <- Sys.getenv("STUDY_PREFIX")
+  if (env_study_prefix != "") {
+      study_plink_prefix <- env_study_prefix
+  } else {
+      study_plink_prefix <- file.path(wkdir, paste0(twb_ver, "_xmhc.study.qc"))
+  }
   test_geno <- hlaBED2Geno(
     bed.fn = paste0(study_plink_prefix, ".bed"),
     fam.fn = paste0(study_plink_prefix, ".fam"),

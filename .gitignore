@@ -12,7 +12,7 @@
 *.out.log
 
 # Ignore output directories and predictions
-TWB*_hla_predictions/
+*_predictions/
 fold*/
 logs/
 validation_script/
